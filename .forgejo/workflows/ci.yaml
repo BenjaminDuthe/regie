@@ -73,7 +73,7 @@ jobs:
           /tmp/venv/bin/python -c "import pydantic, datamodel_code_generator; print('pydantic', pydantic.VERSION)"
 
   # Résultat publié sur le commit GitHub (contexte « forgejo/ci »), visible dans la PR
-  # avant la fusion sur main (histoire 0.4). Le secret GITHUB_STATUTS est un jeton GitHub
+  # avant la fusion sur main (histoire 0.4). Le secret STATUTS_GITHUB est un jeton GitHub
   # à portée fine : « Commit statuses: write » sur BenjaminDuthe/regie seulement.
   # Aucun lien vers Forgejo : son adresse est locale et n'a pas à être publiée.
   statut-github:
@@ -86,7 +86,7 @@ jobs:
     steps:
       - name: Publier le statut sur GitHub
         env:
-          JETON_GITHUB: ${{ secrets.GITHUB_STATUTS }}
+          JETON_GITHUB: ${{ secrets.STATUTS_GITHUB }}
           SUITES: ${{ needs.suites.result }}
           PYTHON: ${{ needs.python.result }}
           COMMIT: ${{ github.sha }}
@@ -95,7 +95,7 @@ jobs:
           if [ -z "$JETON_GITHUB" ]; then
             # Le résultat reste visible sur Forgejo ; sur GitHub, le commit n'a pas de statut et la
             # protection de main (qui exige forgejo/ci) bloque donc la fusion.
-            echo "::warning::Secret GITHUB_STATUTS absent : statut non publié sur GitHub."
+            echo "::warning::Secret STATUTS_GITHUB absent : statut non publié sur GitHub."
             exit 0
           fi
           if [ "$SUITES" = success ] && [ "$PYTHON" = success ]; then
