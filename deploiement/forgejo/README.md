@@ -70,11 +70,11 @@ Avant ce réglage, la tâche `update_mirrors` ne passait que toutes les 10 minut
 
 ## Reste à faire par toi, Benjamin
 
-1. **Ton mot de passe Forgejo** (toujours à faire au 2026-10-25 : le compte reste marqué « mot de passe à changer ») : saisi au clavier, masqué, puis connecte-toi sur http://192.168.20.130:3000/ : saisi au clavier, masqué, puis connecte-toi sur http://192.168.20.130:3000/ :
+1. ~~**Ton mot de passe Forgejo.**~~ Fait le 2026-10-25 (rangé dans Vaultwarden). Pour le changer, saisie au clavier, masquée, puis connexion sur http://192.168.20.130:3000/ :
    ```sh
    ssh -t root@192.168.20.200 pct exec 130 -- /root/installer.sh mot-de-passe
    ```
-2. **Jeton de statut GitHub** (toujours à faire au 2026-10-25 : aucun secret dans Forgejo, le run du commit eb82628 n'a publié aucun statut). Sur GitHub, *Settings → Developer settings → Fine-grained tokens* : dépôt `BenjaminDuthe/regie` seulement, permission **Commit statuses: Read and write**, rien d'autre. Dans Forgejo, *dépôt regie → Paramètres → Actions → Secrets* : secret `STATUTS_GITHUB` (Forgejo refuse les noms qui commencent par `GITHUB_`). Range aussi le jeton dans Vaultwarden. Ne le colle ni dans le dépôt ni dans le chat.
+2. ~~**Jeton de statut GitHub.**~~ Fait le 2026-10-25 : jeton `regie-forgejo-statuts`, expire le 2027-01-23 (à renouveler avant, sinon `main` est bloquée), rangé dans Vaultwarden ; `forgejo/ci` publié en `success` sur 44492f6. Sur GitHub, *Settings → Developer settings → Fine-grained tokens* : dépôt `BenjaminDuthe/regie` seulement, permission **Commit statuses: Read and write**, rien d'autre. Dans Forgejo, *dépôt regie → Paramètres → Actions → Secrets* : secret `STATUTS_GITHUB` (Forgejo refuse les noms qui commencent par `GITHUB_`). Range aussi le jeton dans Vaultwarden. Ne le colle ni dans le dépôt ni dans le chat.
 3. ~~**Protection de `main` sur GitHub.**~~ Faite le 2026-10-22 par un *ruleset* (*Settings → Rules → Rulesets → main protegee*), car la protection classique ne propose que les statuts vus la semaine passée : suppression et force-push interdits, statut `forgejo/ci` exigé (toute source).
 
 Le job `statut-github` publie `success` seulement si `suites` et `python` passent ; sinon `failure`. Tant que le secret manque, il laisse un avertissement sur Forgejo et le commit GitHub reste sans statut. Une fois la protection de `main` en place, la fusion est alors bloquée.
