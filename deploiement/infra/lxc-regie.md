@@ -27,7 +27,7 @@ Créé le 2026-10-20 par [`lxc-regie.sh`](lxc-regie.sh), rejouable. Aucun secret
 
 Entrée et sortie refusées par défaut.
 
-- **Entrée :** le port 4321 du cœur, depuis nginx (`192.168.20.17`) seulement.
+- **Entrée :** le port 4321 du cœur, depuis nginx (`192.168.20.17`) seulement, et SSH (22) depuis le seul bastion claude-bridge (`192.168.20.216`, CT 316), ouvert le 2027-01-01 pour l'exploitation par le bastion. Le reste du réseau local n'atteint pas le SSH.
 - **Sortie :** Internet (IPv4 hors réseaux privés et réservés), nginx sur 80 et 443, Authentik sur 9000, `pve-nipogi` sur 8007 (Proxmox Backup Server). Le reste est refusé et journalisé.
 
 ## Contrôles faits le 2026-10-20

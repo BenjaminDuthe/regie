@@ -33,9 +33,10 @@ PLAGE_IDMAP="${PLAGE_IDMAP:-231072}"             # 65 536 pour le CT + 165 536 p
 RENDU="${RENDU:-/dev/dri/renderD128}"            # nœud de rendu de l'Arc B570
 
 # Pare-feu : seuls ces voisins sont joignables sur le réseau local.
-NGINX="${NGINX:-192.168.20.17}"                  # CT 101, seul autorisé à entrer
+NGINX="${NGINX:-192.168.20.17}"                  # CT 101, seul autorisé à entrer sur le cœur
 AUTHENTIK="${AUTHENTIK:-192.168.20.115}"         # CT 115, port 9000
 SAUVEGARDE="${SAUVEGARDE:-192.168.20.201}"       # pve-nipogi, Proxmox Backup Server (8007)
+BASTION="${BASTION:-192.168.20.216}"             # CT 316, bastion claude-bridge : SSH 22 pour l'exploitation
 PORT_COEUR="${PORT_COEUR:-4321}"
 
 UTILISATEUR=regie
@@ -68,7 +69,7 @@ ecrire_pare_feu() {
   local fichier="/etc/pve/firewall/${CTID}.fw"
   cat >"$fichier" <<EOF
 # regie — pare-feu du CT ${CTID} (${NOM_CT}).
-# Entrée : le cœur depuis nginx seulement. Sortie : Internet, nginx, Authentik et la sauvegarde ; le reste du réseau local est refusé.
+# Entrée : le cœur depuis nginx, SSH depuis le bastion claude-bridge. Sortie : Internet, nginx, Authentik et la sauvegarde ; le reste du réseau local est refusé.
 # Écrit par deploiement/infra/lxc-regie.sh ; toute modification manuelle sera écrasée.
 [OPTIONS]
 enable: 1
@@ -88,6 +89,7 @@ policy_out: DROP
 
 [RULES]
 IN ACCEPT -source ${NGINX} -p tcp -dport ${PORT_COEUR} -log nolog # nginx → cœur
+IN ACCEPT -source ${BASTION} -p tcp -dport 22 -log nolog # bastion claude-bridge → SSH (exploitation)
 OUT ACCEPT -dest +internet -log nolog # Internet (DNS, paquets, images, Meta)
 OUT ACCEPT -dest ${NGINX} -p tcp -dport 80,443 -log nolog # nginx
 OUT ACCEPT -dest ${AUTHENTIK} -p tcp -dport 9000 -log nolog # Authentik
